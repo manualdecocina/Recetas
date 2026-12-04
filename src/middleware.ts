@@ -13,6 +13,7 @@ function homepageAgentResponse(request: NextRequest, lang: string): NextResponse
   response.headers.set('Vary', 'Accept')
   return response
 }
+import { legacyPublicRedirect } from '@/lib/legacy-public-redirects'
 import { SUPABASE_PUBLIC_KEY, SUPABASE_URL } from '@/lib/supabase/keys'
 import { buildSlashMap, slashRedirectTarget, slashRedirectUrl, type SlashMap, type SlashRow } from '@/lib/trailing-slash'
 import publishedRecipeSlashMap from '@/generated/published-recipe-slash-map.json'
@@ -80,6 +81,8 @@ async function recipeSlashRedirect(request: NextRequest): Promise<NextResponse |
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
+  const legacyTarget = legacyPublicRedirect(request.url)
+  if (legacyTarget) return NextResponse.redirect(legacyTarget, 301)
 
   // Raíz → idioma por defecto. 308 (permanente): /es es la home canónica en español,
   // como lo era la raíz del sitio anterior. Sin detección de idioma a propósito:
